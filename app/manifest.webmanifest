@@ -1,0 +1,16 @@
+{
+  "name": "Study Jarvis",
+  "short_name": "Jarvis",
+  "description": "Один календар для всіх дедлайнів: Moodle, Google Classroom, силабуси.",
+  "lang": "uk",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#2747c8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

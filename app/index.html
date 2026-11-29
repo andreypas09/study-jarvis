@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Jarvis</title>
+<meta name="theme-color" content="#2747c8">
+<meta name="description" content="Один календар для всіх дедлайнів: Moodle, Google Classroom, силабуси.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one-column phone app, sticky header with tabs, cards only for agenda items and agent panels. Palette: lecture-notebook paper, ink blue, highlighter for "due soon". */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --fg: #18223a; --muted: #5d6882; --line: #dbe1ea;
+  --ink: #2747c8; --ink-soft: #e4e9fb; --hl: #ffd84d; --hl-fg: #3a2d00;
+  --exam: #c2304d; --test: #d26a12; --project: #7a3fc4; --lab: #0f8a7e; --homework: #2747c8; --lecture: #5d6882; --other: #5d6882;
+  --ok: #1d8a4c;
+  --f-display: "Unbounded", "Manrope", system-ui, sans-serif;
+  --f-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1422; --surface: #171e30; --fg: #e8ecf5; --muted: #98a3bd; --line: #29324a;
+  --ink: #8ea4ff; --ink-soft: #222c4d; --hl: #ffd84d; --hl-fg: #3a2d00;
+  --exam: #ff7088; --test: #ffa15a; --project: #b98cff; --lab: #4fd1c1; --homework: #8ea4ff; --lecture: #98a3bd; --other: #98a3bd;
+  --ok: #57d18b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1422; --surface: #171e30; --fg: #e8ecf5; --muted: #98a3bd; --line: #29324a;
+  --ink: #8ea4ff; --ink-soft: #222c4d; --hl: #ffd84d; --hl-fg: #3a2d00;
+  --exam: #ff7088; --test: #ffa15a; --project: #b98cff; --lab: #4fd1c1; --homework: #8ea4ff; --lecture: #98a3bd; --other: #98a3bd;
+  --ok: #57d18b; color-scheme: dark }
+html, body { background: var(--bg); color: var(--fg); margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 8px; }
+h1 { font-family: var(--f-display); font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+h1 span { color: var(--ink); }
+.sync { font-size: 0.8rem; color: var(--muted); text-align: right; }
+nav { display: flex; gap: 4px; overflow-x: auto; padding-block: 0 8px; scrollbar-width: none; }
+nav a { flex: none; padding: 7px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+nav a[aria-current="page"] { background: var(--ink); color: var(--surface); }
+main { padding-block: 16px 48px; display: grid; gap: 22px; }
+h2 { font-family: var(--f-display); font-size: 0.95rem; font-weight: 500; margin: 0 0 10px; text-wrap: balance; }
+.eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+button, .btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 9px 14px; cursor: pointer; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+button:disabled { opacity: 0.55; cursor: progress; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 110px; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* agenda */
+.day { display: grid; gap: 8px; }
+.day-head { display: flex; align-items: baseline; gap: 10px; font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+.day-head b { font-family: var(--f-display); font-weight: 500; color: var(--fg); font-size: 0.95rem; }
+.day-head .today { background: var(--hl); color: var(--hl-fg); padding: 1px 7px; border-radius: 6px; font-weight: 600; }
+.item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; border-left: 4px solid var(--c, var(--other)); }
+.item.done { opacity: 0.5; }
+.item.done .title { text-decoration: line-through; }
+.item input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+.item .body { min-width: 0; display: grid; gap: 3px; }
+.title { font-weight: 600; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.8rem; color: var(--muted); align-items: center; }
+.pill { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c); border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; }
+.when { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.soon { background: var(--hl); color: var(--hl-fg); border-radius: 5px; padding: 0 5px; font-weight: 600; }
+.overdue { color: var(--exam); font-weight: 700; }
+.src { font-family: var(--f-mono); font-size: 0.72rem; }
+.icon-btn { border: none; background: none; color: var(--muted); padding: 2px 6px; font-size: 1.1rem; line-height: 1; }
+.notes { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.notes a { color: var(--ink); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 0.8rem; padding: 5px 10px; border-radius: 999px; }
+.chip[aria-pressed="true"] { background: var(--ink-soft); border-color: var(--ink); color: var(--ink); }
+
+/* today */
+.focus { display: grid; gap: 8px; }
+.urg { font-family: var(--f-mono); font-size: 0.78rem; font-weight: 600; color: var(--c); }
+.weeks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: end; height: 120px; }
+.wk { display: grid; grid-template-rows: 1fr auto; gap: 4px; height: 100%; text-align: center; font-size: 0.72rem; color: var(--muted); font-family: var(--f-mono); }
+.wk .bar-track { display: flex; align-items: flex-end; }
+.wk .bar { width: 100%; background: var(--ink-soft); border-top: 3px solid var(--ink); border-radius: 4px 4px 0 0; min-height: 3px; }
+.wk.crunch .bar { background: var(--hl); border-top-color: var(--exam); }
+
+/* sources */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.panel h2 { margin: 0; }
+.status { font-size: 0.85rem; color: var(--muted); }
+.status.err { color: var(--exam); }
+.status.good { color: var(--ok); }
+.log { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.log b { color: var(--fg); font-weight: 600; }
+.empty { border: 1px dashed var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+.example-note { font-size: 0.8rem; background: var(--hl); color: var(--hl-fg); padding: 4px 8px; border-radius: 6px; justify-self: start; }
+details summary { cursor: pointer; color: var(--ink); font-weight: 600; font-size: 0.88rem; }
+details ol { margin: 6px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--muted); display: grid; gap: 4px; }
+code { font-family: var(--f-mono); font-size: 0.82em; background: var(--ink-soft); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.install { background: var(--ink-soft); border: 1px solid var(--ink); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; max-width: calc(100% - 32px); z-index: 20; }
+@media (prefers-reduced-motion: no-preference) { .item { transition: opacity .2s; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Study <span>Jarvis</span></h1>
+      <div class="sync" id="syncInfo">Ще не синхронізовано</div>
+    </div>
+    <nav id="tabs">
+      <a href="#today">Сьогодні</a>
+      <a href="#calendar">Календар</a>
+      <a href="#sources">Джерела</a>
+      <a href="#export">Експорт</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TODAY -->
+  <section id="v-today" class="view">
+    <div id="emptyState" class="empty" hidden>
+      <p class="eyebrow">Почніть тут</p>
+      <h2>Один календар для всіх дедлайнів</h2>
+      <p class="muted">Підключіть Moodle і Google Classroom, додайте силабуси у PDF. Агенти зберуть усі завдання, контрольні й екзамени в один список і скажуть, що робити першим. Нічого не здається і не надсилається від вашого імені.</p>
+      <div class="row">
+        <a class="btn primary" href="#sources" style="text-decoration:none;background:var(--ink);color:var(--surface)">Підключити джерела</a>
+        <button id="loadExample">Показати приклад</button>
+      </div>
+    </div>
+    <div id="exampleNote" class="example-note" hidden>Це приклад, не ваші дані. Він не зберігається.</div>
+    <div id="todayContent">
+      <p class="eyebrow">Що робити зараз</p>
+      <h2 id="focusTitle">Пріоритети планувальника</h2>
+      <div class="focus" id="focus"></div>
+    </div>
+    <div style="margin-top:22px">
+      <p class="eyebrow">Навантаження по тижнях</p>
+      <h2 id="crunchTitle">Наступні 6 тижнів</h2>
+      <div class="weeks" id="weeks" aria-label="Навантаження по тижнях"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="v-calendar" class="view" hidden>
+    <div class="filters" id="filters" style="margin-bottom:14px"></div>
+    <div id="agenda" style="display:grid;gap:18px"></div>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="v-sources" class="view" hidden style="display:grid;gap:14px">
+    <div class="panel">
+      <p class="eyebrow">Агент 1 · Moodle</p>
+      <h2>Дедлайни з Moodle через API</h2>
+      <p class="muted">Те саме API, яким користується мобільний застосунок Moodle. Підтягує всі завдання, тести і їхні терміни по всіх ваших курсах.</p>
+      <div class="grid2">
+        <input id="moodleUrl" type="url" placeholder="https://do.ipo.kpi.ua" aria-label="Адреса Moodle" autocomplete="url">
+        <input id="moodleToken" type="password" placeholder="Токен" aria-label="Токен Moodle" autocomplete="off">
+      </div>
+      <details>
+        <summary>Де взяти токен</summary>
+        <ol>
+          <li>Зайдіть у свій Moodle у браузері.</li>
+          <li>Профіль → Налаштування → <b>Ключі безпеки</b> (Security keys).</li>
+          <li>Скопіюйте ключ сервісу <b>Moodle mobile web service</b> і вставте сюди.</li>
+          <li>Якщо такого пункту немає, вставте пароль-вхід не треба: використайте імпорт .ics нижче.</li>
+        </ol>
+      </details>
+      <div class="row"><button class="primary" id="runMoodle">Синхронізувати Moodle</button><span class="status" id="moodleStatus"></span></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Агент 2 · Google Classroom</p>
+      <h2>Завдання з Classroom</h2>
+      <p class="muted" id="gcNote">Вхід через Google, лише читання ваших курсів і завдань. Застосунок нічого не здає і не змінює.</p>
+      <div class="row"><button class="primary" id="runClassroom">Увійти й синхронізувати</button><span class="status" id="gcStatus"></span></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Агент 3 · Силабус</p>
+      <h2>Дати контрольних і екзаменів із силабусу</h2>
+      <p class="muted">PDF або текст. Розбір працює прямо на телефоні, без інтернету: знаходить МКР, заліки, екзамени, лаби і дедлайни, і для кожної дати зберігає рядок із документа. Якщо в налаштуваннях доданий ключ ШІ, складні силабуси (номери тижнів, таблиці) розбирає ШІ.</p>
+      <div class="grid2">
+        <input type="file" id="syllabusFile" accept=".pdf,.txt,.md,text/plain,application/pdf" aria-label="Файл силабусу">
+        <input type="text" id="syllabusCourse" placeholder="Назва курсу" aria-label="Назва курсу">
+      </div>
+      <textarea id="syllabusText" placeholder="…або вставте текст силабусу сюди" aria-label="Текст силабусу"></textarea>
+      <div class="row"><button class="primary" id="runSyllabus">Розібрати силабус</button><span class="status" id="syllabusStatus"></span></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Імпорт</p>
+      <h2>Файл календаря .ics</h2>
+      <p class="muted">Moodle: Календар → Експорт календаря → «Усі події» → Експорт. Підходить і .ics з Google Calendar чи розкладу.</p>
+      <div class="row"><input type="file" id="icsFile" accept=".ics,text/calendar" aria-label="Файл .ics" style="flex:1;min-width:0"><span class="status" id="icsStatus"></span></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Вручну</p>
+      <h2>Додати подію</h2>
+      <form id="manualForm" style="display:grid;gap:8px">
+        <input id="mTitle" required placeholder="Що: напр. «МКР-2 з алгоритмів»" aria-label="Назва">
+        <div class="grid2">
+          <input id="mDate" type="datetime-local" required aria-label="Коли">
+          <select id="mType" aria-label="Тип">
+            <option value="homework">Домашнє завдання</option><option value="test">Контрольна / МКР</option><option value="exam">Екзамен / залік</option>
+            <option value="lab">Лабораторна</option><option value="project">Проєкт / курсова</option><option value="lecture">Пара / подія</option><option value="other">Інше</option>
+          </select>
+        </div>
+        <input id="mCourse" placeholder="Курс" aria-label="Курс">
+        <div class="row"><button class="primary" type="submit">Додати</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Журнал агентів</p>
+      <div class="log" id="log"><span>Поки порожньо.</span></div>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="v-export" class="view" hidden style="display:grid;gap:14px">
+    <div class="panel install" id="installPanel" hidden>
+      <h2>Встановити на телефон</h2>
+      <p class="muted">Застосунок з'явиться на головному екрані і працюватиме окремо від браузера, навіть без інтернету.</p>
+      <div class="row"><button class="primary" id="installBtn">Встановити</button></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Агент 4 · Нагадування</p>
+      <h2>Нагадування</h2>
+      <p class="muted">Сповіщення про те, що здається протягом доби, приходять, коли застосунок відкритий або згорнутий. Надійніший варіант: експорт у календар телефону, там нагадування за типом (екзамен за 7 днів і за день, контрольна і проєкт за 3 дні, ДЗ за день і за 3 години).</p>
+      <div class="row"><button id="notifyBtn">Увімкнути сповіщення</button><button class="primary" id="exportBtn">Завантажити .ics</button><span class="status" id="exportStatus"></span></div>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Налаштування</p>
+      <h2>ШІ для силабусів (необов'язково)</h2>
+      <p class="muted">Ключ Anthropic API. Зберігається лише на цьому пристрої і йде тільки на api.anthropic.com. Без ключа все працює, силабуси розбирає вбудований парсер.</p>
+      <input id="aiKey" type="password" placeholder="sk-ant-…" aria-label="Ключ Anthropic API" autocomplete="off">
+    </div>
+    <div class="panel">
+      <p class="eyebrow">Дані</p>
+      <p class="muted" id="dataInfo"></p>
+      <div class="row" id="clearRow"><button id="clearBtn">Очистити все</button></div>
+      <div class="row" id="clearConfirm" hidden><span>Видалити всі події? Це не можна скасувати.</span><button id="clearYes" class="primary">Так, видалити</button><button id="clearNo">Скасувати</button></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
